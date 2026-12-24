@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Rezepte</title>
+<meta name="claude:search" content="Rezepte- und Speisen-Sammlung mit Kategorien wie Pasta, optionaler Info und Kalorien. Wochenplan von Montag bis Sonntag mit Früh, Mittag, Abend und Snack, Kalorien pro Eintrag und Tagessumme, eigene Einträge, Export als Bild. Essensplaner, Meal Planner, dunkles Design.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rezepte">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{--bg:#f4f4f6;--card:#fff;--text:#1c1c1e;--muted:#6b6b72;--line:#d8d8de;--accent:#7c5cd6;--neg:#d64545;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1c1e;--card:#2a2a2d;--text:#f2f2f5;--muted:#9a9aa3;--line:#47474d;--accent:#b79cf2;--neg:#ff6b6b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1c1e;--card:#2a2a2d;--text:#f2f2f5;--muted:#9a9aa3;--line:#47474d;--accent:#b79cf2;--neg:#ff6b6b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 14px}
+.card{background:var(--card);border-radius:16px;padding:12px;margin-bottom:12px}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+input,select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px;min-width:0}
+.row{display:flex;gap:10px;margin-bottom:10px}.row>div{min-width:0}.c2{flex:1.6}.c1{flex:1}
+.add{width:100%;margin-top:10px;padding:12px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-size:16px;font-weight:600}
+.msg{font-size:13px;color:var(--neg);min-height:16px;margin-top:4px}
+.hint{font-size:12px;color:var(--muted)}
+.dlink{background:none;border:0;color:var(--neg);font-size:14px;padding:6px 0}
+.ecancel{background:transparent!important;color:var(--accent)!important;border:1px solid var(--accent)!important}
+.rm{background:transparent!important;color:var(--neg)!important;border:1px solid var(--neg)!important}
+.two{display:flex;gap:10px}.two .add{flex:1;margin-top:0}
+/* Wochenplan */
+.ph{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.ph h2{font-size:17px;margin:0}
+.day{border-radius:12px;overflow:hidden;border:1px solid var(--line);margin-bottom:10px}
+.dh{display:flex;justify-content:space-between;color:#fff;font-weight:700;padding:9px 12px}
+.ms{display:flex;border-top:1px solid var(--line)}
+.mn{width:66px;flex:none;padding:10px 8px;font-size:13px;font-weight:600;color:var(--muted);background:var(--bg)}
+.mb{flex:1;min-width:0;padding:3px 0}
+.pe{display:flex;justify-content:space-between;gap:10px;padding:7px 12px;cursor:pointer}
+.pn{flex:1;min-width:0;word-break:break-word}
+.pk{color:var(--muted);font-size:14px;white-space:nowrap;min-width:40px;text-align:right}
+.pa{background:none;border:0;color:var(--accent);font-size:13px;padding:6px 12px}
+.pf{padding:8px 12px;display:flex;flex-direction:column;gap:8px}.pf .row{margin:0}
+.tools{display:flex;gap:16px;align-items:center;margin-top:4px}
+.tools button{background:none;border:0;color:var(--accent);font-size:14px;font-weight:600;padding:6px 0}
+.tools .dlink{color:var(--neg);font-weight:400;margin-left:auto}
+/* Übersicht */
+.grp{border-left:4px solid var(--accent)}
+.gh{font-weight:700;margin-bottom:2px}
+.r{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.kc{color:var(--muted);font-size:13px;white-space:nowrap}
+.inf{color:var(--muted);font-size:14px}
+.ac{display:flex;align-items:flex-start}
+.ic{display:flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;background:none;border:0;border-radius:8px;color:var(--muted);touch-action:manipulation}
+.ic.on{color:var(--accent)}
+.vp,.ap{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;padding:4px 0 2px}
+.pills{display:flex;gap:4px}
+.pill{flex:1;padding:8px 0;border-radius:8px;border:1px solid var(--line);background:none;color:var(--text);font-size:13px}
+.pill.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.ap .add{margin-top:0}
+.empty{color:var(--muted);text-align:center}
+details summary{list-style:none;cursor:pointer;color:var(--accent);font-weight:600;font-size:14px;padding:4px 2px}
+details summary::-webkit-details-marker{display:none}
+.tl{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:6px 0}
+.tl button{background:none;border:0;color:var(--accent);font-size:15px;font-weight:600;padding:6px 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Rezepte &amp; Speisen</h1>
+
+  <form class="card" id="f">
+    <div style="margin-bottom:10px"><label for="n">Name</label><input id="n" autocomplete="off"></div>
+    <div style="margin-bottom:10px"><label for="cs">Kategorie</label><select id="cs"></select></div>
+    <div id="cnBox" style="display:none;margin-bottom:10px"><input id="cn" list="cats" placeholder="Neue Kategorie" aria-label="Neue Kategorie" autocomplete="off"></div>
+    <div class="row" style="margin-bottom:0">
+      <div class="c2"><label for="i">Info (optional)</label><input id="i" autocomplete="off"></div>
+      <div class="c1"><label for="k">Kalorien (optional)</label><input id="k" type="number" inputmode="numeric" min="0"></div>
+    </div>
+    <button class="add">Hinzufügen</button>
+    <div class="msg" id="msg"></div>
+    <datalist id="cats"></datalist>
+  </form>
+
+  <div class="card" id="plan">
+    <div class="ph"><h2>Wochenplan</h2><span class="hint" id="wk"></span></div>
+    <div id="pt"></div>
+    <div class="tools"><button type="button" id="img">Als Bild speichern</button><button type="button" class="dlink" id="clear">Plan leeren</button></div>
+  </div>
+
+  <div id="groups"></div>
+
+  <div class="card">
+    <details><summary>Daten &amp; Backup</summary>
+      <div class="tl">
+        <button type="button" id="bkOut">Backup erstellen</button>
+        <button type="button" id="bkIn">Backup einlesen</button><input type="file" id="bkFile" accept=".json,application/json" hidden>
+        <div id="bkAsk" hidden><div class="hint" id="bkAskTxt"></div><button type="button" id="bkGo" style="color:var(--neg)">Aktuelle Daten ersetzen</button><button type="button" id="bkNo">Abbrechen</button></div>
+        <div class="hint" id="bkinfo"></div>
+      </div>
+    </details>
+  </div>
+</main>
+
+<script>
+var KEY="rezepte-v2",LB="rezepte-lastbackup";
+var DAYS=["Mo","Di","Mi","Do","Fr","Sa","So"],DAYN=["Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag","Sonntag"],MEALS=["Früh","Mittag","Abend","Snack"];
+var COLORS=["#7c5cd6","#3b82f6","#10a37f","#d9922e","#e8604c","#c25ab0","#64748b"];
+var DEF=["Pasta","Fleisch","Fisch","Vegetarisch","Suppe","Salat","Frühstück","Dessert","Snack"];
+var SV='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+var IC={cal:SV+'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',edit:SV+'<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>'};
+var assignId=null,aDays={},aMeals={},editId=null,addKey=null,editEn=null,armClear=false,pendingBk=null;
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function norm(s){return String(s).trim().toLowerCase();}
+function num(v){var k=parseInt(v,10);return k>0?k:0;}
+function load(){
+  try{var s=localStorage.getItem(KEY);if(s){var o=JSON.parse(s);if(o&&Array.isArray(o.dishes)&&o.plan&&typeof o.plan==="object")return o;}}catch(e){}
+  return {dishes:[],plan:{}};
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+var st=load();
+function dish(id){for(var i=0;i<st.dishes.length;i++)if(st.dishes[i].id===id)return st.dishes[i];return null;}
+function findEn(id){
+  for(var k in st.plan){var a=st.plan[k];for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];}
+  return null;
+}
+function dropEn(id){
+  Object.keys(st.plan).forEach(function(k){
+    var a=st.plan[k].filter(function(e){return e.id!==id;});
+    if(a.length)st.plan[k]=a;else delete st.plan[k];
+  });
+}
+function existingCats(){
+  var seen={},l=[];
+  st.dishes.forEach(function(x){var k=norm(x.cat);if(k&&!seen[k]){seen[k]=1;l.push(x.cat.trim());}});
+  return l.sort(function(a,b){return a.localeCompare(b,"de");});
+}
+function catOptions(sel){
+  var l=existingCats();
+  return l.map(function(n){return '<option'+(norm(n)===norm(sel)?' selected':'')+'>'+esc(n)+'</option>';}).join("")+
+    '<option value="__new"'+((sel==="__new"||!l.length)?' selected':'')+'>+ Neue Kategorie</option>';
+}
+
+function renderPlan(){
+  var h="",week=0;
+  for(var d=0;d<7;d++){
+    var tot=0,body="";
+    for(var m=0;m<4;m++){
+      var key=d+"-"+m,rows="";
+      (st.plan[key]||[]).forEach(function(en){
+        tot+=en.kcal||0;
+        if(editEn===en.id){
+          rows+='<div class="pf"><div class="row"><div class="c2"><input class="pen" aria-label="Name" value="'+esc(en.name)+'"></div><div class="c1"><input class="pek" type="number" inputmode="numeric" min="0" placeholder="kcal" aria-label="Kalorien" value="'+(en.kcal||"")+'"></div></div><div class="two"><button type="button" class="add pes" data-id="'+en.id+'">Speichern</button><button type="button" class="add rm pedel" data-id="'+en.id+'">Entfernen</button></div></div>';
+        }else{
+          rows+='<div class="pe" data-id="'+en.id+'"><span class="pn">'+esc(en.name)+'</span><span class="pk">'+(en.kcal?en.kcal:"")+'</span></div>';
+        }
+      });
+      if(addKey===key){
+        rows+='<div class="pf"><div class="row"><div class="c2"><input class="pan" placeholder="Name, z. B. Apfel" aria-label="Name" autocomplete="off"></div><div class="c1"><input class="pak" type="number" inputmode="numeric" min="0" placeholder="kcal" aria-label="Kalorien"></div></div><div class="two"><button type="button" class="add pas" data-k="'+key+'">Hinzufügen</button><button type="button" class="add ecancel pac">Abbrechen</button></div></div>';
+      }else{
+        rows+='<button type="button" class="pa" data-k="'+key+'">+ Eintrag</button>';
+      }
+      body+='<div class="ms"><div class="mn">'+MEALS[m]+'</div><div class="mb">'+rows+'</div></div>';
+    }
+    week+=tot;
+    h+='<div class="day"><div class="dh" style="background:'+COLORS[d]+'"><span>'+DAYN[d]+'</span><span>'+(tot?tot+" kcal":"")+'</span></div>'+body+'</div>';
+  }
+  $("pt").innerHTML=h;
+  $("wk").textContent=week?"Woche: "+week+" kcal":"";
+}
+
+function render(selCat){
+  renderPlan();
+  var g={};
+  st.dishes.forEach(function(x){var k=norm(x.cat);if(!g[k])g[k]={name:x.cat.trim(),items:[]};g[k].items.push(x);});
+  var keys=Object.keys(g).sort(function(a,b){return a.localeCompare(b,"de");});
+  var out="";
+  keys.forEach(function(k){
+    var G=g[k];
+    G.items.sort(function(a,b){return a.name.localeCompare(b.name,"de");});
+    out+='<div class="card grp"><div class="gh">'+esc(G.name)+'</div>';
+    G.items.forEach(function(x){
+      if(editId===x.id){
+        out+='<div class="r"><div class="vp"><input class="en" aria-label="Name" value="'+esc(x.name)+'"><select class="ecs" aria-label="Kategorie">'+catOptions(x.cat)+'</select><input class="ecn" list="cats" placeholder="Neue Kategorie" style="display:none"><input class="ei" placeholder="Info (optional)" value="'+esc(x.info||"")+'"><input class="ek" type="number" inputmode="numeric" min="0" placeholder="Kalorien (optional)" value="'+(x.kcal||"")+'"><div class="two"><button type="button" class="add esave" data-id="'+x.id+'">Speichern</button><button type="button" class="add ecancel">Abbrechen</button></div><button type="button" class="dlink edel" data-id="'+x.id+'">Löschen</button><div class="msg em"></div></div></div>';
+        return;
+      }
+      out+='<div class="r"><div><b>'+esc(x.name)+'</b>'+(x.kcal?' <span class="kc">· '+x.kcal+' kcal</span>':"")+(x.info?'<div class="inf">'+esc(x.info)+'</div>':"")+'</div>'+
+        '<div class="ac"><button class="ic pl'+(assignId===x.id?" on":"")+'" data-id="'+x.id+'" aria-label="Einplanen">'+IC.cal+'</button><button class="ic ed" data-id="'+x.id+'" aria-label="Bearbeiten">'+IC.edit+'</button></div>';
+      if(assignId===x.id){
+        out+='<div class="ap"><div class="pills">'+DAYS.map(function(n,i){return '<button type="button" class="pill'+(aDays[i]?" on":"")+'" data-d="'+i+'">'+n+'</button>';}).join("")+'</div>'+
+          '<div class="pills">'+MEALS.map(function(n,i){return '<button type="button" class="pill'+(aMeals[i]?" on":"")+'" data-m="'+i+'">'+n+'</button>';}).join("")+'</div>'+
+          '<button type="button" class="add apgo" data-id="'+x.id+'">Einplanen</button><div class="msg apm"></div></div>';
+      }
+      out+='</div>';
+    });
+    out+='</div>';
+  });
+  $("groups").innerHTML=out||'<div class="card empty">Noch keine Speisen.</div>';
+  $("cs").innerHTML=catOptions(selCat!==undefined?selCat:$("cs").value);
+  $("cnBox").style.display=$("cs").value==="__new"?"block":"none";
+  var seen={},opts="";
+  DEF.concat(existingCats()).forEach(function(n){var k=norm(n);if(n&&!seen[k]){seen[k]=1;opts+='<option value="'+esc(n)+'">';}});
+  $("cats").innerHTML=opts;
+  bkInfo();
+}
+
+// ---------- Eingabe ----------
+$("cs").addEventListener("change",function(){$("cnBox").style.display=$("cs").value==="__new"?"block":"none";});
+$("f").addEventListener("submit",function(e){
+  e.preventDefault();
+  var n=$("n").value.trim(),c=$("cs").value==="__new"?$("cn").value.trim():$("cs").value,m=$("msg");
+  if(!n||!c){m.textContent="Bitte Name und Kategorie angeben.";return;}
+  m.textContent="";
+  st.dishes.push({id:uid(),name:n,cat:c,info:$("i").value.trim(),kcal:num($("k").value)});
+  save();$("n").value="";$("i").value="";$("k").value="";$("cn").value="";render(c);$("n").focus();
+});
+
+// ---------- Wochenplan ----------
+$("plan").addEventListener("click",function(e){
+  var t=e.target,b;
+  if((b=t.closest("button.pa"))){addKey=b.dataset.k;editEn=null;renderPlan();return;}
+  if(t.closest("button.pac")){addKey=null;renderPlan();return;}
+  if((b=t.closest("button.pas"))){
+    var f=b.closest(".pf"),nm=f.querySelector(".pan").value.trim();
+    if(!nm){f.querySelector(".pan").focus();return;}
+    var a=st.plan[b.dataset.k]||[];
+    a.push({id:uid(),name:nm,kcal:num(f.querySelector(".pak").value),dish:""});
+    st.plan[b.dataset.k]=a;addKey=null;save();renderPlan();return;
+  }
+  if((b=t.closest("button.pes"))){
+    var f2=b.closest(".pf"),en=findEn(b.dataset.id),nm2=f2.querySelector(".pen").value.trim();
+    if(!nm2){f2.querySelector(".pen").focus();return;}
+    en.name=nm2;en.kcal=num(f2.querySelector(".pek").value);editEn=null;save();renderPlan();return;
+  }
+  if((b=t.closest("button.pedel"))){dropEn(b.dataset.id);editEn=null;save();renderPlan();return;}
+  if((b=t.closest(".pe"))){editEn=b.dataset.id;addKey=null;renderPlan();return;}
+  if((b=t.closest("#clear"))){
+    if(!armClear){armClear=true;b.textContent="Wirklich alles leeren?";setTimeout(function(){armClear=false;b.textContent="Plan leeren";},3000);return;}
+    armClear=false;b.textContent="Plan leeren";st.plan={};editEn=null;addKey=null;save();renderPlan();
+  }
+});
+
+// ---------- Übersicht ----------
+$("groups").addEventListener("change",function(e){
+  var s=e.target.closest("select.ecs");
+  if(s)s.parentNode.querySelector(".ecn").style.display=s.value==="__new"?"block":"none";
+});
+$("groups").addEventListener("click",function(e){
+  var t=e.target,b;
+  if((b=t.closest("button.pl"))){assignId=(assignId===b.dataset.id?null:b.dataset.id);aDays={};aMeals={};editId=null;render();return;}
+  if((b=t.closest("button.pill"))){
+    if(b.dataset.d!==undefined)aDays[b.dataset.d]=!aDays[b.dataset.d];else aMeals[b.dataset.m]=!aMeals[b.dataset.m];
+    b.classList.toggle("on");return;
+  }
+  if((b=t.closest("button.apgo"))){
+    var ds=Object.keys(aDays).filter(function(k){return aDays[k];}),ms=Object.keys(aMeals).filter(function(k){return aMeals[k];});
+    if(!ds.length||!ms.length){b.parentNode.querySelector(".apm").textContent="Bitte Tag und Mahlzeit wählen.";return;}
+    var x=dish(b.dataset.id);
+    ds.forEach(function(d){ms.forEach(function(m){
+      var key=d+"-"+m,a=st.plan[key]||[];
+      if(!a.some(function(en){return en.dish===x.id;}))a.push({id:uid(),name:x.name,kcal:x.kcal||0,dish:x.id});
+      st.plan[key]=a;
+    });});
+    assignId=null;aDays={};aMeals={};save();render();
+    $("plan").scrollIntoView({behavior:"smooth",block:"start"});return;
+  }
+  if((b=t.closest("button.ed"))){editId=(editId===b.dataset.id?null:b.dataset.id);assignId=null;render();return;}
+  if(t.closest("button.ecancel")){editId=null;render();return;}
+  if((b=t.closest("button.esave"))){
+    var p=b.closest(".vp"),nm=p.querySelector(".en").value.trim(),sel=p.querySelector(".ecs"),ct=sel.value==="__new"?p.querySelector(".ecn").value.trim():sel.value;
+    if(!nm||!ct){p.querySelector(".em").textContent="Bitte Name und Kategorie angeben.";return;}
+    var y=dish(b.dataset.id);
+    y.name=nm;y.cat=ct;y.info=p.querySelector(".ei").value.trim();y.kcal=num(p.querySelector(".ek").value);
+    editId=null;save();render();return;
+  }
+  if((b=t.closest("button.edel"))){
+    if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Wirklich löschen?";setTimeout(function(){b.dataset.arm="0";b.textContent="Löschen";},3000);return;}
+    var id=b.dataset.id;
+    st.dishes=st.dishes.filter(function(z){return z.id!==id;});
+    editId=null;save();render();
+  }
+});
+
+// ---------- Bild vom Wochenplan ----------
+var dl=null;
+try{if(window.claude&&claude.use){claude.use("downloads").then(function(x){dl=x||null;}).catch(function(){});}}catch(e){}
+function planCanvas(){
+  var W=1600,P=40,G=24,COLS=4,CW=(W-2*P-(COLS-1)*G)/COLS,IP=16,KW=72,LH=32;
+  var F='-apple-system,system-ui,"Segoe UI",Roboto,sans-serif';
+  var c=document.createElement("canvas"),x=c.getContext("2d");
+  function wrap(t,mw,f){
+    x.font=f;
+    var words=String(t).split(" "),lines=[],cur="";
+    words.forEach(function(w){var tt=cur?cur+" "+w:w;if(x.measureText(tt).width>mw&&cur){lines.push(cur);cur=w;}else cur=tt;});
+    if(cur)lines.push(cur);
+    return lines.length?lines:[""];
+  }
+  var textW=CW-2*IP-KW,days=[],week=0,rowH=[0,0];
+  for(var d=0;d<7;d++){
+    var tot=0,meals=[],body=0;
+    for(var m=0;m<4;m++){
+      var ents=(st.plan[d+"-"+m]||[]).map(function(en){tot+=en.kcal||0;return {lines:wrap(en.name,textW,"500 24px "+F),kcal:en.kcal||0};});
+      var mh=40+ents.reduce(function(a,e){return a+e.lines.length*LH+6;},0)+(ents.length?8:14);
+      meals.push({label:MEALS[m],ents:ents,h:mh});body+=mh;
+    }
+    week+=tot;
+    var h=64+body+6,r=Math.floor(d/COLS);
+    days.push({name:DAYN[d],tot:tot,meals:meals,h:h,color:COLORS[d],col:d%COLS,row:r});
+    if(h>rowH[r])rowH[r]=h;
+  }
+  var y0=P+96;
+  c.width=W;c.height=y0+rowH[0]+G+rowH[1]+P;
+  x.fillStyle="#ffffff";x.fillRect(0,0,c.width,c.height);
+  x.textAlign="left";x.textBaseline="alphabetic";
+  x.fillStyle="#1c1c1e";x.font="700 48px "+F;x.fillText("Wochenplan",P,P+48);
+  function box(x0,y,w,h){x.beginPath();if(x.roundRect)x.roundRect(x0,y,w,h,18);else x.rect(x0,y,w,h);}
+  days.forEach(function(D){
+    var x0=P+D.col*(CW+G),y=D.row?y0+rowH[0]+G:y0,H=rowH[D.row];
+    box(x0,y,CW,H);x.fillStyle="#f6f6f8";x.fill();
+    x.save();box(x0,y,CW,H);x.clip();
+    x.fillStyle=D.color;x.fillRect(x0,y,CW,64);
+    x.fillStyle="#ffffff";x.font="700 30px "+F;x.textAlign="left";x.fillText(D.name,x0+IP,y+42);
+    if(D.tot){x.textAlign="right";x.font="600 24px "+F;x.fillText(D.tot+" kcal",x0+CW-IP,y+42);x.textAlign="left";}
+    var yy=y+64;
+    D.meals.forEach(function(M){
+      x.fillStyle="#d9d9df";x.fillRect(x0,yy,CW,2);
+      x.fillStyle="#6b6b72";x.font="700 20px "+F;x.fillText(M.label.toUpperCase(),x0+IP,yy+30);
+      var ly=yy+40;
+      M.ents.forEach(function(e){
+        x.fillStyle="#1c1c1e";x.font="500 24px "+F;
+        e.lines.forEach(function(l,i){x.fillText(l,x0+IP,ly+22+i*LH);});
+        if(e.kcal){x.fillStyle="#6b6b72";x.textAlign="right";x.fillText(String(e.kcal),x0+CW-IP,ly+22);x.textAlign="left";}
+        ly+=e.lines.length*LH+6;
+      });
+      yy+=M.h;
+    });
+    x.restore();
+    box(x0,y,CW,H);x.strokeStyle="#d9d9df";x.lineWidth=2;x.stroke();
+  });
+  if(week){
+    var sx=P+3*(CW+G),sy=y0+rowH[0]+G;
+    x.fillStyle="#6b6b72";x.font="600 24px "+F;x.fillText("Woche gesamt",sx+IP,sy+44);
+    x.fillStyle="#1c1c1e";x.font="700 44px "+F;x.fillText(week+" kcal",sx+IP,sy+100);
+  }
+  return c;
+}
+$("img").addEventListener("click",function(){
+  planCanvas().toBlob(function(blob){
+    if(!blob)return;
+    var name="wochenplan-"+new Date().toISOString().slice(0,10)+".png";
+    if(dl){dl.save({filename:name,data:blob}).catch(function(){});return;}
+    var file=new File([blob],name,{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).catch(function(){});return;}
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+    document.body.appendChild(a);a.click();a.remove();
+  },"image/png");
+});
+
+// ---------- Backup ----------
+function lastBackup(){try{return +localStorage.getItem(LB)||0;}catch(e){return 0;}}
+function bkInfo(){
+  var t=lastBackup(),el=$("bkinfo");
+  if(!t){el.textContent=st.dishes.length?"Noch kein Backup erstellt.":"";return;}
+  var d=Math.floor((Date.now()-t)/86400000);
+  el.textContent="Letztes Backup: "+(d<=0?"heute":d===1?"gestern":"vor "+d+" Tagen")+".";
+}
+$("bkOut").addEventListener("click",function(){
+  var text=JSON.stringify({app:"rezepte",version:2,created:new Date().toISOString(),state:st});
+  var name="rezepte-backup-"+new Date().toISOString().slice(0,10)+".json";
+  if(dl){dl.save({filename:name,data:text}).catch(function(){});}
+  else{
+    var blob=new Blob([text],{type:"application/json"}),file=new File([blob],name,{type:"application/json"});
+    if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(function(){});
+    else{var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();}
+  }
+  try{localStorage.setItem(LB,String(Date.now()));}catch(e){}
+  bkInfo();
+});
+$("bkIn").addEventListener("click",function(){$("bkFile").click();});
+$("bkFile").addEventListener("change",function(e){
+  var inp=e.target,f=inp.files[0];if(!f)return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    inp.value="";
+    var o=null;
+    try{o=JSON.parse(String(rd.result));}catch(err){}
+    if(!o||o.app!=="rezepte"||!o.state||!Array.isArray(o.state.dishes)||!o.state.plan){
+      $("bkAskTxt").textContent="Das ist keine gültige Backup-Datei.";$("bkGo").hidden=true;$("bkAsk").hidden=false;return;
+    }
+    pendingBk=o;$("bkGo").hidden=false;
+    if(st.dishes.length){$("bkAskTxt").textContent="Backup mit "+o.state.dishes.length+" Speisen gefunden. Die aktuellen Daten werden ersetzt.";$("bkAsk").hidden=false;}
+    else applyBackup();
+  };
+  rd.readAsText(f);
+});
+$("bkNo").addEventListener("click",function(){pendingBk=null;$("bkAsk").hidden=true;});
+$("bkGo").addEventListener("click",function(){applyBackup();});
+function applyBackup(){
+  var o=pendingBk;if(!o)return;
+  pendingBk=null;$("bkAsk").hidden=true;
+  st=o.state;assignId=null;editId=null;addKey=null;editEn=null;save();
+  try{localStorage.setItem(LB,String(Date.parse(o.created)||Date.now()));}catch(e){}
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
